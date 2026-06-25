@@ -8,72 +8,59 @@ on:
 jobs:
 
   validate:
-
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Verify Files
         run: |
-          test -f index.html
-          test -f style.css
-          test -f Dockerfile
+          test -f devops-project/index.html
+          test -f devops-project/style.css
+          test -f devops-project/Dockerfile
           echo "Validation Passed"
 
   build:
-
     needs: validate
 
     runs-on: ubuntu-latest
 
     steps:
-
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
       - name: Build Docker Image
-        run: docker build -t production-app .
-
-      - name: Create Build Artifact
-        run: |
-          mkdir build
-          cp index.html build/
-          cp style.css build/
+        run: docker build -t production-app ./devops-project
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: website-build
-          path: build/
+          name: website-files
+          path: devops-project/
 
   deploy:
-
     needs: build
 
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Download Artifact
         uses: actions/download-artifact@v4
         with:
-          name: website-build
+          name: website-files
 
-      - name: Show Artifact Content
+      - name: Show Files
         run: ls -la
 
-      - name: Deployment Success
-        run: echo "Website Deployed Successfully"
+      - name: Deploy Success
+        run: echo "Website deployed successfully"
 
   notify:
-
     needs: deploy
 
     runs-on: ubuntu-latest
 
     steps:
-
-      - name: Send Notification
-        run: echo "Pipeline Completed Successfully"
+      - name: Notification
+        run: echo "Pipeline completed successfully"
